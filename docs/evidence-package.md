@@ -13,7 +13,14 @@ Choose a document and the exported package JSON, then select **Check file and
 saved evidence**. The result displays the verified authority time and the explicit
 single-authority limitations. Ordinary inclusion receipts remain supported and
 continue to report unwitnessed. Invalid packages do not fall back to a weaker
-receipt-only check. The desktop does not yet acquire or export timestamp packages.
+receipt-only check.
+
+The **Export timestamp package** tab combines an inclusion receipt and its matching
+saved timestamp evidence folder. Select the folder containing `commitment.json`,
+`response.tsr`, and `request-metadata.json`, then choose a new destination filename.
+Export checks the batch commitment and authority signature before creating the
+package, and refuses to overwrite existing files. No original document is read and
+no timestamp request is made. Acquiring a timestamp remains an operator step.
 
 ```powershell
 .\.venv\Scripts\python.exe -m clients.evidence export tests/fixtures/timestamp-demo-receipt.json tests/fixtures/freetsa-public-demo .local/public-demo-evidence.json

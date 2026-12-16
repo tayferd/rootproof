@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from uuid import UUID
 
-from clients.document_workflow import LocalAPI, evidence_display, evidence_filename, fingerprint, verify_saved_evidence
+from clients.document_workflow import LocalAPI, evidence_display, evidence_filename, export_saved_evidence, fingerprint, verify_saved_evidence
 
 BG = "#f2f5f4"
 INK = "#19322d"
@@ -65,6 +65,14 @@ class DocumentDesk:
         verification = ttk.Frame(self.tabs, padding=20)
         self.tabs.add(registration, text="Register a document")
         self.tabs.add(verification, text="Check saved evidence offline")
+        exporting = ttk.Frame(self.tabs, padding=20)
+        self.tabs.add(exporting, text="Export timestamp package")
+        ttk.Label(exporting, text="Combine your receipt and saved timestamp evidence", style="Heading.TLabel").pack(anchor="w", pady=(0, 14))
+        ttk.Label(exporting, text="Choose an inclusion receipt and the matching timestamp evidence folder to save one portable package. The authority signature is checked before export. Your original document is not needed.", wraplength=850).pack(anchor="w", pady=(0, 18))
+        self._button(exporting, "Choose receipt and timestamp folder…", self.export_timestamp_package, accent=True).pack(anchor="w")
+        ttk.Label(exporting, text="This uses timestamp evidence already obtained by the operator. It makes no external requests and does not obtain a new timestamp. The saved package can be opened in Check saved evidence offline.", style="Muted.TLabel", wraplength=850).pack(anchor="w", pady=(18, 0))
+        self.export_info = tk.StringVar(value="No package exported yet.")
+        ttk.Label(exporting, textvariable=self.export_info, wraplength=850).pack(anchor="w", pady=(18, 0))
         registration.columnconfigure(0, weight=1)
         registration.columnconfigure(1, weight=1)
         left = ttk.Frame(registration, padding=(0, 0, 22, 0))
@@ -274,6 +282,23 @@ class DocumentDesk:
             self.verification_file = Path(chosen)
             self.verify_file_label.set(chosen)
             self._reset_verification()
+
+    def export_timestamp_package(self):
+        receipt = filedialog.askopenfilename(parent=self.root, title="Choose the inclusion receipt to package", filetypes=[("Receipt JSON", "*.json")])
+        if not receipt:
+            return
+        folder = filedialog.askdirectory(parent=self.root, title="Choose matching saved timestamp evidence folder", mustexist=True)
+        if not folder:
+            return
+        suggested = Path(receipt).stem[:120] + "-timestamp-evidence.json"
+        destination = filedialog.asksaveasfilename(parent=self.root, title="Save a new timestamp evidence package", initialfile=suggested, defaultextension=".json", filetypes=[("Evidence JSON", "*.json")])
+        if not destination:
+            return
+        self.export_info.set("Validating saved evidence…")
+        def saved(_):
+            self.export_info.set(f"Saved: {destination}\nSingle-authority evidence; quorum not met. Revocation and timing accuracy policy remain unchecked.")
+            self.status.set("Package exported locally. No timestamp request was made.")
+        self._run("Validating and exporting evidence…", lambda: export_saved_evidence(Path(receipt), Path(folder), Path(destination)), saved, self.export_info.set)
 
     def choose_verification_receipt(self):
         chosen = filedialog.askopenfilename(parent=self.root, title="Choose a Rootproof receipt or timestamp evidence package", filetypes=[("Rootproof evidence JSON", "*.json"), ("All files", "*.*")])

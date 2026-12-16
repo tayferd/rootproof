@@ -6,7 +6,7 @@ import pytest
 import rfc3161_client as tsp
 
 from clients.evidence import export_package, verify_package
-from clients.document_workflow import DocumentError, evidence_display, verify_saved_evidence
+from clients.document_workflow import DocumentError, evidence_display, export_saved_evidence, verify_saved_evidence
 from integrity.hashing import hash_file
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -80,6 +80,28 @@ def test_desktop_receipts_still_report_unwitnessed():
     heading, details = evidence_display(result)
     assert "unwitnessed" in heading
     assert "timestamp: not verified" in details
+
+
+def test_desktop_export_creates_verifiable_package_without_overwrite(tmp_path):
+    destination = tmp_path / "saved.json"
+    export_saved_evidence(FIXTURES / "timestamp-demo-receipt.json", FIXTURES / "freetsa-public-demo", destination)
+    original = destination.read_bytes()
+    result = verify_saved_evidence(FIXTURES / "timestamp-demo.txt", destination)
+    assert result["status"] == "file_and_single_authority_signature_valid"
+    with pytest.raises(DocumentError, match="already exists"):
+        export_saved_evidence(FIXTURES / "timestamp-demo-receipt.json", FIXTURES / "freetsa-public-demo", destination)
+    assert destination.read_bytes() == original
+
+
+def test_desktop_export_wrong_batch_leaves_no_package(tmp_path):
+    data = json.loads((FIXTURES / "timestamp-demo-receipt.json").read_bytes())
+    data["batch"]["id"] = "00000000-0000-0000-0000-000000000003"
+    receipt = tmp_path / "wrong.json"
+    receipt.write_text(json.dumps(data))
+    destination = tmp_path / "result.json"
+    with pytest.raises(DocumentError, match="must match"):
+        export_saved_evidence(receipt, FIXTURES / "freetsa-public-demo", destination)
+    assert not destination.exists()
 
 
 @pytest.mark.parametrize("alter", ["nonce", "version", "duplicate", "oversize"])

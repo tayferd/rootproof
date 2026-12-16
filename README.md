@@ -49,8 +49,9 @@ this distinction when registration details are mistakenly selected for verificat
 The second tab checks a file and saved inclusion receipt or combined timestamp
 evidence package offline. Ordinary receipts report unwitnessed. Combined packages
 also verify the FreeTSA signature and display authority time and trust limits.
-See [evidence packages](docs/evidence-package.md). Package acquisition and export
-remain separate tools; no external timestamp requests occur from the GUI.
+See [evidence packages](docs/evidence-package.md). The **Export timestamp package**
+tab combines a saved receipt and matching existing timestamp evidence. Timestamp
+acquisition remains an operator step; no external timestamp requests occur from the GUI.
 
 This is an individual-file preview, not a folder scanner or a backup service.
 Tkinter must be available in the Python installation (included with standard

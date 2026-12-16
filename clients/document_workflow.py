@@ -9,7 +9,7 @@ from uuid import UUID
 import httpx
 
 from clients.registrations import _unique_object
-from clients.evidence import MAX_PACKAGE_BYTES, verify_package
+from clients.evidence import MAX_PACKAGE_BYTES, export_package, verify_package
 import rfc3161_client as tsp
 from integrity.hashing import hash_file
 from integrity.verification import MAX_RECEIPT_BYTES, VerificationResult, verify_receipt
@@ -17,6 +17,21 @@ from integrity.verification import MAX_RECEIPT_BYTES, VerificationResult, verify
 
 class DocumentError(ValueError):
     """An operation failed without exposing internal server errors."""
+
+
+def export_saved_evidence(receipt_path: Path, timestamp_folder: Path, destination: Path) -> None:
+    """Validate existing evidence before creating a new, never-overwritten package."""
+    with receipt_path.open("rb") as source:
+        receipt = source.read(MAX_RECEIPT_BYTES + 1)
+    try:
+        content = export_package(receipt, timestamp_folder)
+    except (ValueError, TypeError, KeyError, AttributeError, tsp.VerificationError):
+        raise DocumentError("Cannot export: the receipt and saved timestamp evidence must match and pass signature verification.") from None
+    try:
+        with destination.open("xb") as target:
+            target.write(content)
+    except FileExistsError:
+        raise DocumentError("That file already exists. Choose a new package filename.") from None
 
 
 @dataclass(frozen=True)
