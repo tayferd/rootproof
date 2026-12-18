@@ -1,4 +1,8 @@
 # rootproof
+
+Blockchain anchoring research now selects OpenTimestamps over Bitcoin for the
+first integration. An isolated no-money regtest demonstration passed; public
+Bitcoin anchoring is not integrated yet. See [comparison and reproduction](docs/blockchain-anchoring-decision.md).
 Register file hashes and selected metadata without uploading original documents.
 Portable Merkle receipts and independent witness evidence are planned; x402 agent
 payments will follow later.

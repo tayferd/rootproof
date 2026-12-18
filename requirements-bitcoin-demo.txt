@@ -1,0 +1,2 @@
+# Optional research demo only; keep out of the desktop runtime for now.
+opentimestamps-client==0.8.0
