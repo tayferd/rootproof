@@ -92,8 +92,9 @@ the production verifier or claim that the standard CLI has been fixed.
    this with trust in Rootproof's API or an explorer.
 4. Version the combined Rootproof receipt/commitment/OTS package and expose clear
    status, export, and verification in the UI.
-5. Run one synthetic public-calendar submission and retain its completed proof;
-   this has not been performed by the regtest demo.
+5. Run one synthetic public-calendar submission and retain its completed proof.
+   The follow-up lifecycle tool has now saved a real pending submission; completed
+   proof and mainnet node verification remain open. See [operator workflow](opentimestamps-workflow.md).
 6. Specify retention, availability, backups, independent reproduction, and the
    behavior when a calendar fails before a pending proof can be completed.
 

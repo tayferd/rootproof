@@ -1,2 +1,2 @@
-# Optional research demo only; keep out of the desktop runtime for now.
+# Optional regtest demo and public-calendar experiment; not in the desktop runtime.
 opentimestamps-client==0.8.0
